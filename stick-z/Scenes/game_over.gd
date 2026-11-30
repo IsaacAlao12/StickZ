@@ -6,6 +6,8 @@ func _ready():
 	else:
 		$Content/ResultLabel.text = "YOU LOSE!"
 	#$Content/ResultLabel.text += "\nThe fight lasted %d turns." % GameState.turns
+	GameState.style_menu_button($Content/RestartButton)
+	GameState.style_menu_button($Content/MenuButton)
 	$Content/RestartButton.pressed.connect(_on_restart)
 	$Content/MenuButton.pressed.connect(_on_menu)
 

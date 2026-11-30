@@ -9,19 +9,27 @@ script = ExtResource("1_72ouh")
 offset_right = 1152.0
 offset_bottom = 648.0
 
-[node name="PlayerBody" type="ColorRect" parent="." unique_id=87330360]
-offset_left = 250.0
-offset_top = 350.0
-offset_right = 310.0
-offset_bottom = 500.0
-color = Color(0.23137255, 0.43529412, 0.84705883, 1)
+[node name="Ground" type="ColorRect" parent="." unique_id=943688753]
+offset_top = 528.0
+offset_right = 1152.0
+offset_bottom = 534.0
+color = Color(0, 0, 0, 1)
 
-[node name="EnemyBody" type="ColorRect" parent="." unique_id=1885478511]
-offset_left = 850.0
-offset_top = 350.0
-offset_right = 910.0
-offset_bottom = 500.0
-color = Color(0.84705883, 0.23137255, 0.23137255, 1)
+[node name="PlayerBody" type="TextureRect" parent="." unique_id=234574419]
+offset_left = 200.0
+offset_top = 300.0
+offset_right = 360.0
+offset_bottom = 540.0
+expand_mode = 1
+stretch_mode = 5
+
+[node name="EnemyBody" type="TextureRect" parent="." unique_id=988776868]
+offset_left = 790.0
+offset_top = 300.0
+offset_right = 950.0
+offset_bottom = 540.0
+expand_mode = 1
+stretch_mode = 5
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=1743282630]
 

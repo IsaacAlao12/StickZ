@@ -1,6 +1,8 @@
 extends Control
 
 func _ready():
+	GameState.style_menu_button($Menu/StartButton)
+	GameState.style_menu_button($Menu/InstructionsButton)
 	$Menu/StartButton.pressed.connect(_on_start)
 	$Menu/InstructionsButton.pressed.connect(_on_instructions)
 

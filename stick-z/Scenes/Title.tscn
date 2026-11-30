@@ -44,9 +44,11 @@ vertical_alignment = 1
 [node name="StartButton" type="Button" parent="Menu" unique_id=696237116]
 custom_minimum_size = Vector2(250, 55)
 layout_mode = 2
+theme_override_font_sizes/font_size = 24
 text = "Start"
 
 [node name="InstructionsButton" type="Button" parent="Menu" unique_id=777436681]
 custom_minimum_size = Vector2(250, 55)
 layout_mode = 2
+theme_override_font_sizes/font_size = 24
 text = "How to Play"

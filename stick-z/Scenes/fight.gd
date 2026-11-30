@@ -24,13 +24,42 @@ const AI_SKILL = 0.7         # 0 = old weighted AI, 1 = always picks its best-sc
 const STAMINA_VALUE = 2.0    # how much the AI values 1 point of stamina, in damage terms
 #const AI_DEBUG = true        # prints the AI's thinking to the Output panel
 
+#Feedback tuning
+const DAMAGE_COLOR = Color(0.85, 0.1, 0.1)    # red damage numbers
+const COUNTER_COLOR = Color(0.35, 0.35, 0.35) # gray "BLOCKED!" / "INTERRUPTED!"
+const SHAKE_LIGHT = 4                         # pixels of shake for a light hit
+const SHAKE_HEAVY = 12                        # pixels of shake for a heavy hit
+
+#Poses
+const POSE_NAMES = ["idle", "light", "heavy", "block", "rest", "hit", "ko"]
+const POSE_FOLDER = "res://Graphics/animations/"
+const POSE_TIME = 0.7   # seconds a pose stays before going back to idle
+
+#Look of the game
+const HEALTH_COLOR = Color("#7ed957")    # light green
+const STAMINA_COLOR = Color("#7ec8f0")   # light blue
+const BAR_BG_COLOR = Color("#e6e6e6")    # light gray behind the bars
+const LOG_FONT_SIZE = 28                 # turn text size
+const BUTTON_FONT_SIZE = 24              # move button text size
+const BAR_FONT_SIZE = 20                 # percentage text on the bars
+const BUTTON_COLORS = {
+	"light": Color("#e53935"),  # red
+	"heavy": Color("#1e88e5"),  # blue
+	"block": Color("#43a047"),  # green
+	"rest":  Color("#8e24aa"),  # purple
+}
+
 var state = State.CHOOSING
 var player = {}
 var enemy = {}
 var turn = 0
 #var match_log = []  # one line per turn, saved for playtesting
+var player_poses = {}
+var enemy_poses = {}
 
 @onready var log_label = $UI/Log
+@onready var player_body = $PlayerBody
+@onready var enemy_body = $EnemyBody
 @onready var buttons = {
 	"light": $UI/Actions/LightButton,
 	"heavy": $UI/Actions/HeavyButton,
@@ -42,6 +71,9 @@ func _ready():
 	randomize()
 	$UI/PlayerStamina.step = 0.01  # lets the bar show partial stamina
 	$UI/EnemyStamina.step = 0.01
+	style_ui()
+	player_poses = load_poses("player")
+	enemy_poses = load_poses("enemy")
 	for move in buttons:
 		buttons[move].text = move.capitalize()
 		buttons[move].pressed.connect(_on_move_chosen.bind(move))
@@ -53,6 +85,8 @@ func start_match():
 	turn = 0
 	#match_log.clear()
 	log_label.text = "Choose your move."
+	set_pose(player_body, player_poses, "idle")
+	set_pose(enemy_body, enemy_poses, "idle")
 	set_state(State.CHOOSING)
 
 func set_state(new_state):
@@ -119,6 +153,9 @@ func resolve_turn(p_move, e_move):
 		text += "\nEnemy blocked it! +%s stamina" % str(BLOCK_RECOVER)
 	log_label.text = text
 	#match_log.append("%d,%s,%s,%d,%d" % [turn, p_move, e_move, player["health"], enemy["health"]])
+
+	show_turn_poses(p_move, e_move, to_enemy, to_player)
+	play_feedback(p_move, e_move, to_enemy, to_player)
 
 #AI(stage 3 weighted randomness + reads the player + thinks one move ahead)
 
@@ -238,7 +275,143 @@ func weighted_pick(weights) -> String:
 			return m
 	return "rest"
 
+#Poses
+
+# Load all 7 pose images for one fighter ("player" or "enemy")
+func load_poses(prefix) -> Dictionary:
+	var poses = {}
+	for pose_name in POSE_NAMES:
+		poses[pose_name] = load(POSE_FOLDER + "%s_%s.png" % [prefix, pose_name])
+	return poses
+
+func set_pose(body, poses, pose_name):
+	body.texture = poses[pose_name]
+
+# Show each fighter's move, or "hit" if they got hit without landing anything
+func show_turn_poses(p_move, e_move, to_enemy, to_player):
+	var p_pose = "hit" if to_player > 0 and to_enemy == 0 else p_move
+	var e_pose = "hit" if to_enemy > 0 and to_player == 0 else e_move
+	set_pose(player_body, player_poses, p_pose)
+	set_pose(enemy_body, enemy_poses, e_pose)
+	# Go back to idle after a moment (this timer stops automatically if the scene closes)
+	var tw = create_tween()
+	tw.tween_interval(POSE_TIME)
+	tw.tween_callback(back_to_idle)
+
+func back_to_idle():
+	if state == State.GAME_OVER:
+		return  # don't stand the KO'd fighter back up
+	set_pose(player_body, player_poses, "idle")
+	set_pose(enemy_body, enemy_poses, "idle")
+
+#Feedback effects
+
+func play_feedback(p_move, e_move, to_enemy, to_player):
+	# Attackers lunge toward each other
+	lunge(player_body, p_move, 1)    # player moves right
+	lunge(enemy_body, e_move, -1)    # enemy moves left
+
+	# What happened to the enemy
+	if to_enemy > 0:
+		show_popup("-%d" % to_enemy, enemy_body, DAMAGE_COLOR)
+		hit_flash(enemy_body)
+	elif p_move == "light" and e_move == "block":
+		show_popup("BLOCKED!", enemy_body, COUNTER_COLOR)
+	elif p_move == "heavy" and e_move == "light":
+		show_popup("INTERRUPTED!", player_body, COUNTER_COLOR)
+
+	# What happened to the player
+	if to_player > 0:
+		show_popup("-%d" % to_player, player_body, DAMAGE_COLOR)
+		hit_flash(player_body)
+	elif e_move == "light" and p_move == "block":
+		show_popup("BLOCKED!", player_body, COUNTER_COLOR)
+	elif e_move == "heavy" and p_move == "light":
+		show_popup("INTERRUPTED!", enemy_body, COUNTER_COLOR)
+
+	# Shake the screen based on the biggest hit this turn
+	var biggest = max(to_enemy, to_player)
+	if biggest >= MOVES["heavy"]["damage"]:
+		shake(SHAKE_HEAVY)
+	elif biggest > 0:
+		shake(SHAKE_LIGHT)
+
+# Attacker hops toward the opponent and back
+func lunge(body, move, direction):
+	if move != "light" and move != "heavy":
+		return
+	var distance = 30 if move == "light" else 70
+	var start = body.position
+	var tw = create_tween()
+	tw.tween_property(body, "position", start + Vector2(distance * direction, 0), 0.1)
+	tw.tween_property(body, "position", start, 0.15)
+
+# Floating text that rises and fades above a fighter
+func show_popup(text, body, color):
+	var label = Label.new()
+	label.text = text
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_font_size_override("font_size", 32)
+	label.position = body.position + Vector2(body.size.x / 2 - 30, -50)
+	add_child(label)
+	var tw = create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(label, "position:y", label.position.y - 60, 0.8)
+	tw.tween_property(label, "modulate:a", 0.0, 0.8)
+	tw.chain().tween_callback(label.queue_free)
+
+# Fighter blinks twice when hit
+func hit_flash(body):
+	var tw = create_tween()
+	for i in range(2):
+		tw.tween_property(body, "modulate:a", 0.2, 0.06)
+		tw.tween_property(body, "modulate:a", 1.0, 0.06)
+
+# Jiggle the whole fight scene (the UI stays still)
+func shake(strength):
+	var tw = create_tween()
+	for i in range(6):
+		var offset = Vector2(randf_range(-strength, strength), randf_range(-strength, strength))
+		tw.tween_property(self, "position", offset, 0.04)
+	tw.tween_property(self, "position", Vector2.ZERO, 0.04)
+
 #User Interface
+
+# Colors and text sizes for the bars, buttons, and turn text
+func style_ui():
+	for bar_name in ["PlayerHealth", "EnemyHealth"]:
+		style_bar($UI.get_node(bar_name), HEALTH_COLOR)
+	for bar_name in ["PlayerStamina", "EnemyStamina"]:
+		style_bar($UI.get_node(bar_name), STAMINA_COLOR)
+	log_label.add_theme_font_size_override("font_size", LOG_FONT_SIZE)
+	for move in buttons:
+		style_button(buttons[move], BUTTON_COLORS[move])
+
+# A colored box with a black outline and rounded corners
+func make_box(color, border_width = 2) -> StyleBoxFlat:
+	var box = StyleBoxFlat.new()
+	box.bg_color = color
+	box.border_color = Color.BLACK
+	box.set_border_width_all(border_width)
+	box.set_corner_radius_all(6)
+	return box
+
+func style_bar(bar, color):
+	bar.add_theme_stylebox_override("fill", make_box(color, 0))
+	bar.add_theme_stylebox_override("background", make_box(BAR_BG_COLOR))
+	bar.add_theme_color_override("font_color", Color.BLACK)
+	bar.add_theme_font_size_override("font_size", BAR_FONT_SIZE)
+
+func style_button(button, color):
+	button.add_theme_stylebox_override("normal", make_box(color))
+	button.add_theme_stylebox_override("hover", make_box(color.lightened(0.2)))
+	button.add_theme_stylebox_override("pressed", make_box(color.darkened(0.2)))
+	button.add_theme_stylebox_override("disabled", make_box(color.lerp(Color(0.85, 0.85, 0.85), 0.7)))
+	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	for font_state in ["font_color", "font_hover_color", "font_pressed_color"]:
+		button.add_theme_color_override(font_state, Color.WHITE)
+	button.add_theme_color_override("font_disabled_color", Color(0.45, 0.45, 0.45))
+	button.add_theme_font_size_override("font_size", BUTTON_FONT_SIZE)
 
 func update_ui():
 	$UI/PlayerHealth.max_value = MAX_HEALTH
@@ -259,6 +432,13 @@ func end_game():
 	var winner = "player" if enemy["health"] <= 0 else "enemy"
 	#save_match_log(winner)
 	log_label.text += "\n" + ("YOU WIN!" if winner == "player" else "YOU LOSE!")
+	# Loser falls down, winner stands ready
+	if winner == "player":
+		set_pose(enemy_body, enemy_poses, "ko")
+		set_pose(player_body, player_poses, "idle")
+	else:
+		set_pose(player_body, player_poses, "ko")
+		set_pose(enemy_body, enemy_poses, "idle")
 	GameState.player_won = winner == "player"
 	#GameState.turns = turn
 	await get_tree().create_timer(1.5).timeout  # let the player see the final hit

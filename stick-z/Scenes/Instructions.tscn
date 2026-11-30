@@ -38,7 +38,7 @@ theme_override_constants/separation = 20
 custom_minimum_size = Vector2(800, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 26
 text = "HOW TO PLAY
 Bring your opponent's health to 0 before they do. Each turn, you and the enemy secretly pick a move, and both happen at the same time.
 
@@ -49,10 +49,13 @@ Block: costs 1 stamina. Completely stops a Light Attack and gives your stamina b
 Rest: recovers 3 stamina, but you take full damage if attacked.
 
 WHAT BEATS WHAT
-Light beats Heavy. Heavy beats Block. Block beats Light."
+Light beats Heavy. Heavy beats Block. Block beats Light.
+
+** Your opponent is an AI that learns as you play"
 autowrap_mode = 3
 
 [node name="BackButton" type="Button" parent="Content" unique_id=1528405323]
 custom_minimum_size = Vector2(250, 55)
 layout_mode = 2
+theme_override_font_sizes/font_size = 24
 text = "Back"

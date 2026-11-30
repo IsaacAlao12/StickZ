@@ -24,6 +24,10 @@ GameState="*uid://0m60ak1a7vy"
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[gui]
+
+theme/custom_font="uid://byft7yoy03v11"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"

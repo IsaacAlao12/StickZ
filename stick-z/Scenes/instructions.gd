@@ -1,6 +1,7 @@
 extends Control
 
 func _ready():
+	GameState.style_menu_button($Content/BackButton)
 	$Content/BackButton.pressed.connect(_on_back)
 
 func _on_back():

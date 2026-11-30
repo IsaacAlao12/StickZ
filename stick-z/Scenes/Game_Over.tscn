@@ -43,9 +43,11 @@ horizontal_alignment = 1
 [node name="RestartButton" type="Button" parent="Content" unique_id=648204913]
 custom_minimum_size = Vector2(250, 55)
 layout_mode = 2
+theme_override_font_sizes/font_size = 24
 text = "Play Again?"
 
 [node name="MenuButton" type="Button" parent="Content" unique_id=729466037]
 custom_minimum_size = Vector2(250, 55)
 layout_mode = 2
+theme_override_font_sizes/font_size = 24
 text = "Main Menu"
