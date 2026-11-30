@@ -17,6 +17,13 @@ const MAX_HEALTH = 100
 const MAX_STAMINA = 6
 const RESULT_DELAY = 0.8
 
+#AI tuning
+const AI_MEMORY = 3          # recent player moves count double when predicting
+const AI_COUNTER_BONUS = 2   # how strongly it leans toward a counter when the player spams
+const AI_SKILL = 0.7         # 0 = old weighted AI, 1 = always picks its best-scoring move
+const STAMINA_VALUE = 2.0    # how much the AI values 1 point of stamina, in damage terms
+#const AI_DEBUG = true        # prints the AI's thinking to the Output panel
+
 var state = State.CHOOSING
 var player = {}
 var enemy = {}
@@ -113,7 +120,7 @@ func resolve_turn(p_move, e_move):
 	log_label.text = text
 	match_log.append("%d,%s,%s,%d,%d" % [turn, p_move, e_move, player["health"], enemy["health"]])
 
-#AI(stage 1 weighted randomness)
+#AI(stage 3 weighted randomness + reads the player + thinks one move ahead)
 
 func choose_enemy_move() -> String:
 	var weights = {"light": 3, "heavy": 2, "block": 2, "rest": 1}
@@ -125,14 +132,100 @@ func choose_enemy_move() -> String:
 	if enemy["health"] <= 30:
 		weights["block"] += 2
 	# React to the player's health: go for the finish
-	if player["health"] <= 20:
+	if player["health"] <= MOVES["heavy"]["damage"]:
 		weights["heavy"] += 2
+
+	# React to the player's recent moves
+	var history = player["history"]
+	var recent = history.slice(max(0, history.size() - AI_MEMORY))
+
+	if recent.count("light") >= 2:
+		weights["block"] += AI_COUNTER_BONUS   # Block stops Light
+	if recent.count("heavy") >= 2:
+		weights["light"] += AI_COUNTER_BONUS   # Light interrupts Heavy
+	if recent.count("block") >= 2:
+		weights["heavy"] += AI_COUNTER_BONUS   # Heavy breaks Block
+	if player["stamina"] < 1:
+		weights["heavy"] += AI_COUNTER_BONUS   # player must Rest, punish it
 
 	# Never pick a move it can't afford
 	for m in weights:
 		if enemy["stamina"] < MOVES[m]["cost"]:
 			weights[m] = 0
-	return weighted_pick(weights)
+
+	# Think one move ahead: score each affordable move against a prediction of the player
+	var prediction = predict_player()
+	var scores = {}
+	var best_move = "rest"
+	var best_score = -INF
+	for m in MOVES:
+		if enemy["stamina"] < MOVES[m]["cost"]:
+			continue
+		scores[m] = score_move(m, prediction)
+		if scores[m] > best_score:
+			best_score = scores[m]
+			best_move = m
+
+	var choice
+	var smart = randf() < AI_SKILL
+	if smart:
+		choice = best_move
+	else:
+		choice = weighted_pick(weights)
+
+	#if AI_DEBUG:
+		#print("Turn %d  predict: %s" % [turn + 1, str(prediction)])
+		#print("         scores: %s  weights: %s" % [str(scores), str(weights)])
+		#print("         picked %s (%s)" % [choice, "smart" if smart else "weighted"])
+	return choice
+
+# Guess how likely the player is to pick each move, based on their habits
+func predict_player() -> Dictionary:
+	var counts = {"light": 1.0, "heavy": 1.0, "block": 1.0, "rest": 1.0}  # start even
+	var history = player["history"]
+	for i in range(history.size()):
+		var w = 2.0 if i >= history.size() - AI_MEMORY else 1.0  # recent moves count double
+		counts[history[i]] += w
+	# The player can't pick a move they can't afford
+	for m in counts:
+		if player["stamina"] < MOVES[m]["cost"]:
+			counts[m] = 0.0
+	var total = 0.0
+	for m in counts:
+		total += counts[m]
+	for m in counts:
+		counts[m] = snapped(counts[m] / total, 0.01)
+	return counts
+
+# How much the fighter's stamina would change this turn
+func stamina_change(fighter, own_move, other_move) -> float:
+	var before = fighter["stamina"]
+	var after
+	if own_move == "rest":
+		after = min(before + REST_GAIN, MAX_STAMINA)
+	else:
+		after = before - MOVES[own_move]["cost"]
+	if own_move == "block" and other_move == "light":
+		after = min(after + BLOCK_RECOVER, MAX_STAMINA)
+	return after - before
+
+# How good an AI move is, averaged over what the player might do
+func score_move(ai_move, prediction) -> float:
+	var score = 0.0
+	for p_move in prediction:
+		var chance = prediction[p_move]
+		if chance == 0:
+			continue
+		var dealt = damage_dealt(ai_move, p_move)
+		var taken = damage_dealt(p_move, ai_move)
+		var value = dealt - taken
+		value += STAMINA_VALUE * stamina_change(enemy, ai_move, p_move)
+		if dealt >= player["health"]:
+			value += 50   # this would win the match
+		if taken >= enemy["health"]:
+			value -= 50   # this could lose the match
+		score += chance * value
+	return snapped(score, 0.01)
 
 func weighted_pick(weights) -> String:
 	var total = 0
@@ -166,7 +259,6 @@ func end_game():
 	var winner = "player" if enemy["health"] <= 0 else "enemy"
 	save_match_log(winner)
 	log_label.text += "\n" + ("YOU WIN!" if winner == "player" else "YOU LOSE!")
-	# Phase 5 replaces this with a scene change to game_over.tscn
 
 func save_match_log(winner):
 	var path = "user://playtest_log.csv"
