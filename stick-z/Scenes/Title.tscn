@@ -1,3 +1,52 @@
 [gd_scene format=3 uid="uid://bdyb4q4l1emn6"]
 
-[node name="Title" type="Node2D" unique_id=1959216939]
+[ext_resource type="Script" uid="uid://cqc6gjs1uoo26" path="res://Scenes/title.gd" id="1_tochr"]
+
+[node name="Title" type="Control" unique_id=927132520]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_tochr")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1702833186]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Menu" type="VBoxContainer" parent="." unique_id=952281651]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -23.5
+offset_right = 20.0
+offset_bottom = 23.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+
+[node name="TitleLabel" type="Label" parent="Menu" unique_id=240881275]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 64
+text = "StickZ"
+vertical_alignment = 1
+
+[node name="StartButton" type="Button" parent="Menu" unique_id=696237116]
+custom_minimum_size = Vector2(250, 55)
+layout_mode = 2
+text = "Start"
+
+[node name="InstructionsButton" type="Button" parent="Menu" unique_id=777436681]
+custom_minimum_size = Vector2(250, 55)
+layout_mode = 2
+text = "How to Play"

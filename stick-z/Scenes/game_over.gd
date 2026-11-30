@@ -1,0 +1,16 @@
+extends Control
+
+func _ready():
+	if GameState.player_won:
+		$Content/ResultLabel.text = "YOU WIN!"
+	else:
+		$Content/ResultLabel.text = "YOU LOSE!"
+	#$Content/ResultLabel.text += "\nThe fight lasted %d turns." % GameState.turns
+	$Content/RestartButton.pressed.connect(_on_restart)
+	$Content/MenuButton.pressed.connect(_on_menu)
+
+func _on_restart():
+	get_tree().change_scene_to_file("res://scenes/fight.tscn")
+
+func _on_menu():
+	get_tree().change_scene_to_file("res://scenes/title.tscn")

@@ -1,3 +1,51 @@
 [gd_scene format=3 uid="uid://j54efbqdpr4p"]
 
-[node name="GameOver" type="Node2D" unique_id=1072342224]
+[ext_resource type="Script" uid="uid://ilo7eplao1ah" path="res://Scenes/game_over.gd" id="1_lb5mr"]
+
+[node name="GameOver" type="Control" unique_id=324636520]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_lb5mr")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1492478778]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Content" type="VBoxContainer" parent="." unique_id=948430767]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -23.5
+offset_right = 20.0
+offset_bottom = 23.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+
+[node name="ResultLabel" type="Label" parent="Content" unique_id=516080722]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+
+[node name="RestartButton" type="Button" parent="Content" unique_id=648204913]
+custom_minimum_size = Vector2(250, 55)
+layout_mode = 2
+text = "Play Again?"
+
+[node name="MenuButton" type="Button" parent="Content" unique_id=729466037]
+custom_minimum_size = Vector2(250, 55)
+layout_mode = 2
+text = "Main Menu"

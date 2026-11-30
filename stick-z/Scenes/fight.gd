@@ -28,7 +28,7 @@ var state = State.CHOOSING
 var player = {}
 var enemy = {}
 var turn = 0
-var match_log = []  # one line per turn, saved for playtesting
+#var match_log = []  # one line per turn, saved for playtesting
 
 @onready var log_label = $UI/Log
 @onready var buttons = {
@@ -51,7 +51,7 @@ func start_match():
 	player = {"health": MAX_HEALTH, "stamina": float(MAX_STAMINA), "history": []}
 	enemy = {"health": MAX_HEALTH, "stamina": float(MAX_STAMINA)}
 	turn = 0
-	match_log.clear()
+	#match_log.clear()
 	log_label.text = "Choose your move."
 	set_state(State.CHOOSING)
 
@@ -118,7 +118,7 @@ func resolve_turn(p_move, e_move):
 	if enemy_recovered:
 		text += "\nEnemy blocked it! +%s stamina" % str(BLOCK_RECOVER)
 	log_label.text = text
-	match_log.append("%d,%s,%s,%d,%d" % [turn, p_move, e_move, player["health"], enemy["health"]])
+	#match_log.append("%d,%s,%s,%d,%d" % [turn, p_move, e_move, player["health"], enemy["health"]])
 
 #AI(stage 3 weighted randomness + reads the player + thinks one move ahead)
 
@@ -257,21 +257,21 @@ func update_ui():
 
 func end_game():
 	var winner = "player" if enemy["health"] <= 0 else "enemy"
-	save_match_log(winner)
+	#save_match_log(winner)
 	log_label.text += "\n" + ("YOU WIN!" if winner == "player" else "YOU LOSE!")
 	GameState.player_won = winner == "player"
-	GameState.turns = turn
+	#GameState.turns = turn
 	await get_tree().create_timer(1.5).timeout  # let the player see the final hit
 	get_tree().change_scene_to_file("res://scenes/game_over.tscn")
 
-func save_match_log(winner):
-	var path = "user://playtest_log.csv"
-	var exists = FileAccess.file_exists(path)
-	var f = FileAccess.open(path, FileAccess.READ_WRITE if exists else FileAccess.WRITE)
-	if not exists:
-		f.store_line("turn,player_move,enemy_move,player_hp,enemy_hp")
-	f.seek_end()
-	for line in match_log:
-		f.store_line(line)
-	f.store_line("RESULT,%s,,," % winner)
-	f.close()
+#func save_match_log(winner):
+	#var path = "user://playtest_log.csv"
+	#var exists = FileAccess.file_exists(path)
+	#var f = FileAccess.open(path, FileAccess.READ_WRITE if exists else FileAccess.WRITE)
+	#if not exists:
+		#f.store_line("turn,player_move,enemy_move,player_hp,enemy_hp")
+	#f.seek_end()
+	#for line in match_log:
+		#f.store_line(line)
+	#f.store_line("RESULT,%s,,," % winner)
+	#f.close()

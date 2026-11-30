@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="StickZ"
-run/main_scene="uid://cjampee2etape"
+run/main_scene="uid://bdyb4q4l1emn6"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 

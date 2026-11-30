@@ -1,3 +1,58 @@
 [gd_scene format=3 uid="uid://cehee4j7oxqdk"]
 
-[node name="Instructions" type="Node2D" unique_id=1201028310]
+[ext_resource type="Script" uid="uid://desgmbfia1f6f" path="res://Scenes/instructions.gd" id="1_lf2ic"]
+
+[node name="Instructions" type="Control" unique_id=399011850]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_lf2ic")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1841301219]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Content" type="VBoxContainer" parent="." unique_id=1493128005]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+
+[node name="InstructionsText" type="Label" parent="Content" unique_id=387563186]
+custom_minimum_size = Vector2(800, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 22
+text = "HOW TO PLAY
+Bring your opponent's health to 0 before they do. Each turn, you and the enemy secretly pick a move, and both happen at the same time.
+
+MOVES
+Light Attack: 8 damage, costs 1 stamina. It's fast, so it stops a Heavy Attack.
+Heavy Attack: 20 damage, costs 3 stamina. Breaks through Block.
+Block: costs 1 stamina. Completely stops a Light Attack and gives your stamina back.
+Rest: recovers 3 stamina, but you take full damage if attacked.
+
+WHAT BEATS WHAT
+Light beats Heavy. Heavy beats Block. Block beats Light."
+autowrap_mode = 3
+
+[node name="BackButton" type="Button" parent="Content" unique_id=1528405323]
+custom_minimum_size = Vector2(250, 55)
+layout_mode = 2
+text = "Back"
