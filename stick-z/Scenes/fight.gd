@@ -259,6 +259,10 @@ func end_game():
 	var winner = "player" if enemy["health"] <= 0 else "enemy"
 	save_match_log(winner)
 	log_label.text += "\n" + ("YOU WIN!" if winner == "player" else "YOU LOSE!")
+	GameState.player_won = winner == "player"
+	GameState.turns = turn
+	await get_tree().create_timer(1.5).timeout  # let the player see the final hit
+	get_tree().change_scene_to_file("res://scenes/game_over.tscn")
 
 func save_match_log(winner):
 	var path = "user://playtest_log.csv"
