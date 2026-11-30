@@ -1,0 +1,80 @@
+[gd_scene format=3 uid="uid://cjampee2etape"]
+
+[ext_resource type="Script" uid="uid://cj1navm7lylq2" path="res://Scenes/fight.gd" id="1_72ouh"]
+
+[node name="Fight" type="Node2D" unique_id=1144102596]
+script = ExtResource("1_72ouh")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1295671255]
+offset_right = 1152.0
+offset_bottom = 648.0
+
+[node name="PlayerBody" type="ColorRect" parent="." unique_id=87330360]
+offset_left = 250.0
+offset_top = 350.0
+offset_right = 310.0
+offset_bottom = 500.0
+color = Color(0.23137255, 0.43529412, 0.84705883, 1)
+
+[node name="EnemyBody" type="ColorRect" parent="." unique_id=1885478511]
+offset_left = 850.0
+offset_top = 350.0
+offset_right = 910.0
+offset_bottom = 500.0
+color = Color(0.84705883, 0.23137255, 0.23137255, 1)
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=1743282630]
+
+[node name="PlayerHealth" type="ProgressBar" parent="UI" unique_id=1523012879]
+offset_left = 40.0
+offset_top = 30.0
+offset_right = 340.0
+offset_bottom = 57.0
+
+[node name="PlayerStamina" type="ProgressBar" parent="UI" unique_id=889545252]
+offset_left = 40.0
+offset_top = 65.0
+offset_right = 340.0
+offset_bottom = 92.0
+
+[node name="EnemyHealth" type="ProgressBar" parent="UI" unique_id=699802142]
+offset_left = 812.0
+offset_top = 30.0
+offset_right = 1112.0
+offset_bottom = 57.0
+
+[node name="EnemyStamina" type="ProgressBar" parent="UI" unique_id=780964595]
+offset_left = 812.0
+offset_top = 65.0
+offset_right = 1112.0
+offset_bottom = 92.0
+
+[node name="Log" type="Label" parent="UI" unique_id=1244915525]
+offset_left = 40.0
+offset_top = 110.0
+offset_right = 1110.0
+offset_bottom = 170.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+autowrap_mode = 3
+
+[node name="Actions" type="HBoxContainer" parent="UI" unique_id=301989001]
+offset_left = 326.0
+offset_top = 560.0
+offset_right = 826.0
+offset_bottom = 610.0
+
+[node name="LightButton" type="Button" parent="UI/Actions" unique_id=206557170]
+custom_minimum_size = Vector2(110, 45)
+layout_mode = 2
+
+[node name="HeavyButton" type="Button" parent="UI/Actions" unique_id=706622299]
+custom_minimum_size = Vector2(110, 45)
+layout_mode = 2
+
+[node name="BlockButton" type="Button" parent="UI/Actions" unique_id=710758486]
+custom_minimum_size = Vector2(110, 45)
+layout_mode = 2
+
+[node name="RestButton" type="Button" parent="UI/Actions" unique_id=1137200077]
+custom_minimum_size = Vector2(110, 45)
+layout_mode = 2
