@@ -1,6 +1,7 @@
 extends Node
 
 var player_won = false
+var draw = false
 #var turns = 0
 
 const MENU_BUTTON_COLOR = Color("#000000")   # black

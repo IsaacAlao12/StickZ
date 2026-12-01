@@ -35,7 +35,7 @@ const POSE_NAMES = ["idle", "light", "heavy", "block", "rest", "hit", "ko"]
 const POSE_FOLDER = "res://Graphics/animations/"
 const POSE_TIME = 0.7   # seconds a pose stays before going back to idle
 
-#Look of the game
+#Look and feel
 const HEALTH_COLOR = Color("#7ed957")    # light green
 const STAMINA_COLOR = Color("#7ec8f0")   # light blue
 const BAR_BG_COLOR = Color("#e6e6e6")    # light gray behind the bars
@@ -429,20 +429,26 @@ func update_ui():
 #Match Over
 
 func end_game():
-	var winner = "player" if enemy["health"] <= 0 else "enemy"
+	var player_down = player["health"] <= 0
+	var enemy_down = enemy["health"] <= 0
 	#save_match_log(winner)
-	log_label.text += "\n" + ("YOU WIN!" if winner == "player" else "YOU LOSE!")
-	# Loser falls down, winner stands ready
-	if winner == "player":
+	if player_down and enemy_down:
+		log_label.text += "\nDOUBLE KO! IT'S A DRAW!"
+		set_pose(player_body, player_poses, "ko")
+		set_pose(enemy_body, enemy_poses, "ko")
+	elif enemy_down:
+		log_label.text += "\nYOU WIN!"
 		set_pose(enemy_body, enemy_poses, "ko")
 		set_pose(player_body, player_poses, "idle")
 	else:
+		log_label.text += "\nYOU LOSE!"
 		set_pose(player_body, player_poses, "ko")
 		set_pose(enemy_body, enemy_poses, "idle")
-	GameState.player_won = winner == "player"
+	GameState.draw = player_down and enemy_down
+	GameState.player_won = enemy_down and not player_down
 	#GameState.turns = turn
 	await get_tree().create_timer(1.5).timeout  # let the player see the final hit
-	get_tree().change_scene_to_file("res://scenes/game_over.tscn")
+	get_tree().change_scene_to_file("res://Scenes/Game_Over.tscn")
 
 #func save_match_log(winner):
 	#var path = "user://playtest_log.csv"

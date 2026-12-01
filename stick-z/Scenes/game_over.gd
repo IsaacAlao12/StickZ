@@ -1,7 +1,9 @@
 extends Control
 
 func _ready():
-	if GameState.player_won:
+	if GameState.draw:
+		$Content/ResultLabel.text = "DRAW!"
+	elif GameState.player_won:
 		$Content/ResultLabel.text = "YOU WIN!"
 	else:
 		$Content/ResultLabel.text = "YOU LOSE!"
@@ -12,7 +14,7 @@ func _ready():
 	$Content/MenuButton.pressed.connect(_on_menu)
 
 func _on_restart():
-	get_tree().change_scene_to_file("res://scenes/fight.tscn")
+	get_tree().change_scene_to_file("res://Scenes/Fight.tscn")
 
 func _on_menu():
-	get_tree().change_scene_to_file("res://scenes/title.tscn")
+	get_tree().change_scene_to_file("res://Scenes/Title.tscn")

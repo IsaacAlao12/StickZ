@@ -7,7 +7,7 @@ func _ready():
 	$Menu/InstructionsButton.pressed.connect(_on_instructions)
 
 func _on_start():
-	get_tree().change_scene_to_file("res://scenes/fight.tscn")
+	get_tree().change_scene_to_file("res://Scenes/Fight.tscn")
 
 func _on_instructions():
-	get_tree().change_scene_to_file("res://scenes/instructions.tscn")
+	get_tree().change_scene_to_file("res://Scenes/Instructions.tscn")
