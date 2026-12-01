@@ -40,7 +40,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 22
 text = "HOW TO PLAY
-Bring your opponent's health to 0 before they do. Each turn, you and the enemy secretly pick a move, and both happen at the same time.
+Bring your AI opponent's health from 100 to 0 before they bring yours to 0. Each turn, you and the enemy secretly pick a move, and both happen at the same time. You both start with the maximum stamina of 6.
 
 MOVES
 Light Attack: 8 damage, costs 1 stamina. It's fast, so it stops a Heavy Attack.
@@ -51,7 +51,7 @@ Rest: recovers 3 stamina, but you take full damage if attacked.
 WHAT BEATS WHAT
 Light attack beats Heavy attack. Heavy attack beats Block. Block beats Light attack.
 
-** Your opponent is an AI that learns as you play"
+** Important: Your opponent is an AI that learns as you play"
 autowrap_mode = 3
 
 [node name="BackButton" type="Button" parent="Content" unique_id=1528405323]
